@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: RTM-GUARD-OPENCONFIG-FS-310-HDS-010-SDS-010-SMS-030-RUN-SMS-CASES-S88-IMPORT-GRAPH-COHERENCE-001
 # GAMP-SCOPE: software-module-test
 #
 # S88 IMPORT-GRAPH COHERENCE -- declarations compared against the dependency
