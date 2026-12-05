@@ -81,6 +81,8 @@
             inherit network-realization-model;
             lib = nixpkgs.lib;
           };
+          canonicalInput = import ./lib/boundary/canonical-input.nix { };
+          canonicalSites = import ./lib/boundary/canonical-sites.nix { };
         in
         {
           renderer.canonical = {
@@ -89,10 +91,18 @@
                 bundle,
                 platformBinding ? null,
               }:
-              network-realization-model.lib.validateRendererInput {
-                inherit bundle platformBinding;
-                expectedTarget = "openconfig";
-              };
+              let
+                validated = network-realization-model.lib.validateRendererInput {
+                  inherit bundle platformBinding;
+                  expectedTarget = "openconfig";
+                };
+              in
+              # FS-172-HDS-020-SDS-010-SMS-010: this controlled construction API
+              # reads the declared canonical paths in production. A bundle with no
+              # canonical interface collection cannot render an OpenConfig
+              # instance, so the read fails closed before any mapping runs.
+              builtins.seq (canonicalInput.interfaces validated)
+                (builtins.seq (canonicalSites.sites validated) validated);
             inherit (dnsPosture) project validateProjection;
           };
         };

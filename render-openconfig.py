@@ -183,9 +183,19 @@ def validate_binding(
 
 
 def canonical_interfaces(bundle: dict[str, Any]) -> list[dict[str, Any]] | None:
-    network = bundle.get("network")
-    data = network.get("data") if isinstance(network, dict) else None
-    interfaces = data.get("canonicalInterfaces") if isinstance(data, dict) else None
+    """The bundle's canonical interface collection.
+
+    FS-310-HDS-040-SDS-010-SMS-100: a renderer maps `canonical.<collection>` and
+    the plain model the bundle wraps (`network.data`) is upstream authority, not
+    a renderer input. Reading the wrapper here made the renderer consume the
+    model it is only allowed to see through the producer's canonical projection.
+    """
+    canonical = bundle.get("canonical")
+    interfaces = (
+        canonical.get("canonicalInterfaces")
+        if isinstance(canonical, dict)
+        else None
+    )
     if not isinstance(interfaces, list) or not interfaces:
         return None
     if not all(isinstance(item, dict) for item in interfaces):
