@@ -7,7 +7,8 @@ source "${repo_root}/../network-labs/tests/lib/model-fixture.sh"
 tmp="$(mktemp -d "${TMPDIR:-/var/tmp}/openconfig-contract.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
-build_example_bundle "${network_labs_root}/examples/single-wan-uplink-static-egress" "${tmp}/bundle.json" "lab-host"
+example="${network_labs_root}/examples/single-wan-uplink-static-egress"
+build_example_bundle "${example}" "${tmp}/bundle.json" "lab-host"
 # The OpenConfig package uses its pinned inputs; run it via the local flake path.
 render() {
   local bundle="$1" out="$2"
@@ -38,16 +39,18 @@ assert isinstance(interfaces, list) and interfaces, "no OpenConfig interfaces em
 PY
 
 # A raw CPM payload is rejected before mapping.
+OPENCONFIG_RAW_INTENT_PATH="${example}/intent.nix" \
+OPENCONFIG_RAW_INVENTORY_PATH="${example}/inventory-nixos.nix" \
 nix eval --extra-experimental-features 'nix-command flakes' --impure --json --no-write-lock-file \
   --override-input network-labs "path:${network_workspace_root}/network-labs" \
   --override-input network-forwarding-model "path:${network_workspace_root}/network-forwarding-model" \
   --override-input network-compiler "path:${network_workspace_root}/network-compiler" \
   "path:${network_workspace_root}/network-control-plane-model#lib.x86_64-linux" --apply '
     lib: lib.compileAndBuildFromPaths {
-      inputPath = "/home/deadbeef/github/network-labs/examples/single-wan-uplink-static-egress/intent.nix";
-      inventoryPath = "/home/deadbeef/github/network-labs/examples/single-wan-uplink-static-egress/inventory-nixos.nix";
+      inputPath = builtins.getEnv "OPENCONFIG_RAW_INTENT_PATH";
+      inventoryPath = builtins.getEnv "OPENCONFIG_RAW_INVENTORY_PATH";
     }
-  ' > "${tmp}/raw-cpm.json" 2>/dev/null
+  ' > "${tmp}/raw-cpm.json"
 if ( cd "$repo_root" && nix run --extra-experimental-features 'nix-command flakes' --no-write-lock-file "path:${repo_root}#render-openconfig" -- "${tmp}/raw-cpm.json" ) >"${tmp}/raw.out" 2>"${tmp}/raw.err"; then
   echo "FAIL openconfig contract: raw CPM was accepted" >&2; exit 1
 fi
