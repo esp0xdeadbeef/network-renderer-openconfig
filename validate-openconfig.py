@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate an OpenConfig RFC 7951 instance against the pinned model set.
 
-Governing specification: FS-162-HDS-010-SDS-020-SMS-010.
+Governing specification: FS-162.
 """
 
 from __future__ import annotations

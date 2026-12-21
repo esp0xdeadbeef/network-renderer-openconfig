@@ -185,7 +185,7 @@ def validate_binding(
 def canonical_interfaces(bundle: dict[str, Any]) -> list[dict[str, Any]] | None:
     """The bundle's canonical interface collection.
 
-    FS-310-HDS-040-SDS-010-SMS-100: a renderer maps `canonical.<collection>` and
+    FS-310: a renderer maps `canonical.<collection>` and
     the plain model the bundle wraps (`network.data`) is upstream authority, not
     a renderer input. Reading the wrapper here made the renderer consume the
     model it is only allowed to see through the producer's canonical projection.
