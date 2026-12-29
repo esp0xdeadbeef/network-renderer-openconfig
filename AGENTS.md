@@ -21,7 +21,7 @@ IDs and the owning-layer fact only. There is no legacy multi-layer spec bible, t
   `prod-network/current/`, `*-prod` / `*-legacy-prod` configs/secrets/pins, or
   `secrets/` values). Never add SSH keys or grant agent-box access. SAT is
   operator-only: never run or schedule SAT and never SSH to s-nodus or `-new`
-  hosts; work only in tests and the emulated FAT environment.
+  hosts; work only in tests and the emulated HAT environment.
 - No `lib.mkForce` in `-new` fixtures; no `TODO`/`BUG` markdown. Delete dead or
   legacy paths instead of layering compatibility shims.
 - Commit on canonical `main` from the existing `~/github/network-renderer-openconfig` checkout, push
