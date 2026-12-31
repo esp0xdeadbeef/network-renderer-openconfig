@@ -27,3 +27,21 @@ IDs and the owning-layer fact only. There is no legacy multi-layer spec bible, t
 - Commit on canonical `main` from the existing `~/github/network-renderer-openconfig` checkout, push
   normally (never force), and keep dependency flake locks on branch-based
   `network-*` inputs that follow root `nixpkgs`.
+
+## Shared network-* code reuse / Ponytail rules
+
+- Shared home for non-layer-owned test/plumbing helpers is `nixos/library/network/`
+  (sibling of the network-* checkouts): `run-all-tests.sh` (canonical runner) and
+  `pre-commit-nix-parse.sh` (canonical `.githooks/pre-commit`). Delegate to the
+  shared copy; do not carry a byte-identical per-repo copy (FS-981).
+  `controlled-skip.nix` is an implementation-layer contract owned by
+  `network-compiler`; downstream layers import it through the flake input chain.
+- Ponytail discipline: the smallest complete change. Delete duplicate code and
+  stale copies, never add a second implementation or back-compat shim
+  (FS-981, FS-984). Network semantics (routes, routing style, loopbacks,
+  NAT/NAT66, DNS policy, firewall allows, prefixes) stay in their owning layer;
+  test/fixture plumbing is the only thing that moves to the shared home
+  (FS-985, FS-987).
+- Duplicated per-repo scripts and helpers are defects, not conveniences: if a
+  helper is needed by several repos, put one canonical copy in the shared home
+  and point at it instead of copy-pasting (FS-166).
