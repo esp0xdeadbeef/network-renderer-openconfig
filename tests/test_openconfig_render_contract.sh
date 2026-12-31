@@ -12,7 +12,12 @@ build_example_bundle "${example}" "${tmp}/bundle.json" "lab-host"
 # The OpenConfig package uses its pinned inputs; run it via the local flake path.
 render() {
   local bundle="$1" out="$2"
-  ( cd "$repo_root" && nix run --extra-experimental-features 'nix-command flakes' --no-write-lock-file "path:${repo_root}#render-openconfig" -- "$bundle" ) >"$out" 2>"${tmp}/err"
+  ( cd "$repo_root" && nix run --extra-experimental-features 'nix-command flakes' --no-write-lock-file \
+    --override-input network-labs "path:${network_workspace_root}/network-labs" \
+    --override-input network-realization-model "path:${network_workspace_root}/network-realization-model" \
+    --override-input network-realization-schema "path:${network_workspace_root}/network-realization-schema" \
+    --override-input network-control-plane-model "path:${network_workspace_root}/network-control-plane-model" \
+    "path:${repo_root}#render-openconfig" -- "$bundle" ) >"$out" 2>"${tmp}/err"
 }
 render "${tmp}/bundle.json" "${tmp}/out1.json" || { cat "${tmp}/err" >&2; exit 1; }
 render "${tmp}/bundle.json" "${tmp}/out2.json" || { cat "${tmp}/err" >&2; exit 1; }
@@ -51,7 +56,12 @@ nix eval --extra-experimental-features 'nix-command flakes' --impure --json --no
       inventoryPath = builtins.getEnv "OPENCONFIG_RAW_INVENTORY_PATH";
     }
   ' > "${tmp}/raw-cpm.json"
-if ( cd "$repo_root" && nix run --extra-experimental-features 'nix-command flakes' --no-write-lock-file "path:${repo_root}#render-openconfig" -- "${tmp}/raw-cpm.json" ) >"${tmp}/raw.out" 2>"${tmp}/raw.err"; then
+if ( cd "$repo_root" && nix run --extra-experimental-features 'nix-command flakes' --no-write-lock-file \
+    --override-input network-labs "path:${network_workspace_root}/network-labs" \
+    --override-input network-realization-model "path:${network_workspace_root}/network-realization-model" \
+    --override-input network-realization-schema "path:${network_workspace_root}/network-realization-schema" \
+    --override-input network-control-plane-model "path:${network_workspace_root}/network-control-plane-model" \
+    "path:${repo_root}#render-openconfig" -- "${tmp}/raw-cpm.json" ) >"${tmp}/raw.out" 2>"${tmp}/raw.err"; then
   echo "FAIL openconfig contract: raw CPM was accepted" >&2; exit 1
 fi
 echo "PASS openconfig contract (canonical bundle render, provenance, pinned YANG validation, deterministic, raw-CPM reject)"
