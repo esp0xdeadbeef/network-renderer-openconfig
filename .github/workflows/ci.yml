@@ -18,7 +18,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for dep in network-codex-agent network-compiler network-control-plane-model network-forwarding-model network-labs network-realization-model network-realization-schema network-renderer-access-endpoint-nixos network-renderer-containerlab-linux-backend network-renderer-nebula network-renderer-nixos network-renderer-openconfig network-renderer-wireguard network-site-esp nixos; do
+          for dep in network-codex-agent network-compiler network-control-plane-model network-forwarding-model network-labs network-realization-model network-realization-schema network-renderer-access-endpoint-nixos network-renderer-containerlab-linux-backend network-renderer-nebula network-renderer-nixos network-renderer-openconfig network-renderer-wireguard network-site-esp ; do
             [[ "$dep" == "network-renderer-openconfig" ]] && continue
             git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/esp0xdeadbeef/${dep}.git" "../${dep}" &
           done

@@ -30,12 +30,22 @@ IDs and the owning-layer fact only. There is no legacy multi-layer spec bible, t
 
 ## Shared network-* code reuse / Ponytail rules
 
-- Shared home for non-layer-owned test/plumbing helpers is `nixos/library/network/`
-  (sibling of the network-* checkouts): `run-all-tests.sh` (canonical runner) and
-  `pre-commit-nix-parse.sh` (canonical `.githooks/pre-commit`). Delegate to the
-  shared copy; do not carry a byte-identical per-repo copy (FS-981).
+- Shared home for non-layer-owned test/plumbing helpers is `network-labs/shared/`
+  (sibling of every network-* checkout and already a flake input): `run-all-tests.sh`
+  (canonical runner), `pre-commit-nix-parse.sh` (canonical `.githooks/pre-commit`),
+  `python/network_plumbing.py` (generic Python coercers/shquote),
+  `flake-fragment.nix` (shared flake systems/devShell boilerplate), plus `selftest.sh`
+  and `check-reuse.sh`. Delegate/import; never copy a second byte-identical helper
+  (FS-981, FS-984).
   `controlled-skip.nix` is an implementation-layer contract owned by
   `network-compiler`; downstream layers import it through the flake input chain.
+- CI/shared-home consumption: existing workflows clone `network-labs` as a sibling
+  and no network-* CI depends on an unmerged `nixos` branch. Flake imports resolve
+  `${network-labs}/shared/...` through the pinned input; after the shared-home
+  change merges to `network-labs` `main`, refresh `flake.lock` for `network-labs`
+  before applying dependent repo patches. Python tools add
+  `../network-labs/shared/python` (or the flake input path) to `PYTHONPATH` and
+  import `network_plumbing`.
 - Ponytail discipline: the smallest complete change. Delete duplicate code and
   stale copies, never add a second implementation or back-compat shim
   (FS-981, FS-984). Network semantics (routes, routing style, loopbacks,

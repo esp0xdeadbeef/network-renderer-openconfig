@@ -54,10 +54,8 @@
       ...
     }:
     let
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
+      fragment = import "${network-labs}/shared/flake-fragment.nix" { inherit (nixpkgs) lib; };
+      systems = fragment.systems;
       forAllSystems = nixpkgs.lib.genAttrs systems;
       flakeLock = builtins.fromJSON (builtins.readFile ./flake.lock);
       openconfigRevision =
@@ -129,17 +127,7 @@
           pkgs = nixpkgs.legacyPackages.${system};
         in
         {
-          default = pkgs.mkShell {
-            name = "network-tests";
-            packages = [
-              pkgs.git
-              pkgs.jq
-              pkgs.openssh
-              pkgs.python3
-              pkgs.ripgrep
-              pkgs.zstd
-            ];
-          };
+          default = fragment.mkTestShell pkgs [];
         }
       );
 
